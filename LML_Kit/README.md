@@ -1,29 +1,77 @@
 # LML_Kit
 
-LML_Kit is a Python library in wireless communication developed in Applied and Embodied AI (AEAI) Laboratory at the City College of New York. 
+LML_Kit (`lml_kit`) is a Python library of likelihood ascent search (LAS) and local
+maximum-likelihood (LML) detectors for large wireless systems, developed at the
+Applied and Embodied AI (AEAI) Lab, Electrical Engineering Department, The City
+College of New York.
 
-LML_Kit can be broadly applied to modeling, theoretical analysis, simulation, symbol detection, performance benchmarking and evaluation with the family of likelihood ascent search (LAS) detectors, the family of local maximum likelihood (LML) detectors, and the global maximum likelihood (GML) detector. 
+It supports modeling, simulation, and large-system performance analysis of symbol
+detection in channels of the form
 
-LML_Kit is used in our projects in NextG wireless communications including ground vehicles and drones networks. 
+    y = H b + n,
+
+where `b` is a vector of ±1 symbols (BPSK, or the real equivalent of QPSK),
+`H` is the effective channel matrix, and `n` is white Gaussian noise. Applications
+include random-spreading CDMA, large MIMO, and delay-Doppler (OTFS) channels for
+high-mobility Next-G links.
+
+## Design principle
+
+Detectors see only `(y, H, sigma2)`. They know nothing about the application.
+A new application (CDMA, MIMO, OTFS, future waveforms) only supplies its own `H`
+through a channel module; the detectors are reused unchanged.
+
+## Package layout
+
+| Module | Contents |
+|---|---|
+| `lml_kit.config` | `SystemConfig`, Eb/N0 ↔ noise-variance conversion |
+| `lml_kit.modulation` | BPSK/QPSK generation, complex → real-equivalent model |
+| `lml_kit.channels` | random spreading / i.i.d. Gaussian channels; MC-OTFS delay-Doppler channel |
+| `lml_kit.detectors` | MF, ZF, MMSE; SLAS (dense and sparse, Numba); exhaustive ML for small K |
+| `lml_kit.theory` | single-user bound, large-system MMSE BER |
+| `lml_kit.analysis` | column cross-correlation statistics of `H` |
+| `lml_kit.metrics` | BER |
+| `lml_kit.sim` | Monte Carlo BER engine |
+
+## Install
+
+From the `LML_Kit` folder:
+
+    pip install -e .            # library
+    pip install -e .[dev]       # plus pytest and matplotlib
+
+## Quick example
+
+```python
+import numpy as np
+import lml_kit as lk
+
+rng = np.random.default_rng(0)
+K, N = 512, 512                              # load alpha = K/N = 1
+H = lk.random_spreading(N, K, rng)
+b = lk.bpsk_symbols(K, rng)
+sigma2 = lk.ebn0_to_sigma2(8.0)              # Eb/N0 = 8 dB, unit Eb
+y = H @ b + np.sqrt(sigma2) * rng.standard_normal(N)
+
+b_mmse = lk.mmse(y, H, sigma2)
+b_slas = lk.slas(y, H, sigma2, init=b_mmse)
+print(lk.ber(b_mmse, b), lk.ber(b_slas, b))
+```
+
+## Testing
+
+    pytest
 
 ## References
+[1] Y. Sun, "A family of likelihood ascent search multiuser detectors: approaching
+optimum performance via random multicodes with linear complexity," IEEE Trans.
+Commun., 57(8), 2215–2220 (2009).
 
-[8] Y. Sun, "The Family of LML Detectors and the Family of LAS Detectors for Massive MIMO Communications," in Innovation in MIMO Technologies, Systems & Antennas (ISBN 978-0-85014-793-3), London, UK: IntechOpen, 2025. (Book chapter, Invited) 
-
-[7] Y. Sun, L. Zheng, P. Zhu, and X. Wang, “On optimality of local maximum-likelihood detectors in large-scale MIMO channels,” IEEE Trans. Wireless Commun., vol. 15, no. 10, pp. 7074-7088, Nov. 2016. 
-
-[6] Y. Sun, and J. Xiao, “Multicode sparse-sequence CDMA: approach to optimum performance by linearly complex WSLAS detectors,” Wireless Personal Communications, vol. 71, no. 2, pp. 1049-1056, 2013. 
-
-[5] Y. Sun, “A family of likelihood ascent search multiuser detectors: approaching optimum performance via random multicodes with linear complexity,” IEEE Trans. Communications, vol. 57, no. 8, pp. 2215-2220, Aug. 2009. 
-
-[4] Y. Sun, “A family of likelihood ascent search multiuser detectors: an upper bound of bit error rate and a lower bound of asymptotic multiuser efficiency,” IEEE Trans. Communications, vol. 57, no. 6, pp. 1743-1752, June 2009. 
-
-[3] Y. Sun, “Local maximum likelihood multiuser detection for CDMA communications,” Int. Conf. Infor. Techn.: Coding and Computing, pp. 307-311, Las Vegas, NV, April 2-4, 2001.  
-
-[2] Y. Sun, “A family of linear complexity likelihood ascent search detectors for CDMA multiuser detection,” IEEE 6th Int. Symp. Spread-Spectrum Tech. & Appli., Parsipppany, NJ, Sept. 6-8, 2000 
-
-[1] Y. Sun, “A generalized updating rule for modified Hopfield neural network for quadratic optimization,” Neurocomputing, pp.133-143, 19 (1998).  
+[2] Y. Sun, L. Zheng, P. Zhu, and X. Wang, "On optimality of local maximum-likelihood
+detectors in large-scale MIMO channels," IEEE Trans. Wireless Commun., 15(10),
+7074–7088 (2016).
 
 ## Contact
-Yi Sun, Electrical Engineering Department, AEAI Lab, The City College of City University of New York, New York, NY 10031, USA. E-mail: ysun@ccny.cuny.edu
-
+Yi Sun, Electrical Engineering Department, The City College of New York, New York,
+NY 10031, USA.

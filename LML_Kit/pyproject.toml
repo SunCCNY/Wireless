@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lml_kit"
+version = "0.1.0"
+description = "Likelihood ascent search (LAS) and local maximum-likelihood (LML) detectors for large wireless systems"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Yi Sun" }]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "numba>=0.58",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "matplotlib>=3.7"]
+# Planned: deep = ["torch>=2.1"]  (unfolded / deep LAS)
+
+[tool.setuptools.packages.find]
+include = ["lml_kit*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
