@@ -1,6 +1,6 @@
 # Next-G Wireless Communications
 
-Projects in Next-G wireless communications, including ground vehicles and drone networks, performed in Applied and Embodied AI (AEAI) Lab. 
+Projects in Next-G wireless communications, including ground vehicles and drones networks, performed in Applied and Embodied AI (AEAI) Lab. 
 
 ## Folders
 
